@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const questionSchema = new mongoose.Schema({
   id: {
-    type: String, // UUID for the question to match responses easily
+    type: String,
     required: true,
   },
   type: {
@@ -13,15 +13,17 @@ const questionSchema = new mongoose.Schema({
   text: {
     type: String,
     required: true,
+    trim: true,
   },
   options: [{
-    type: String // Used for multiple_choice, checkboxes, dropdown
+    type: String,
+    trim: true,
   }],
   required: {
     type: Boolean,
     default: false,
-  }
-});
+  },
+}, { _id: false });
 
 const formSchema = new mongoose.Schema({
   creator: {
@@ -32,15 +34,18 @@ const formSchema = new mongoose.Schema({
   title: {
     type: String,
     required: true,
+    trim: true,
   },
   description: {
     type: String,
+    trim: true,
+    default: '',
   },
   questions: [questionSchema],
   isAcceptingResponses: {
     type: Boolean,
     default: true,
-  }
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Form', formSchema);

@@ -6,9 +6,9 @@ const answerSchema = new mongoose.Schema({
     required: true,
   },
   value: {
-    type: mongoose.Schema.Types.Mixed, // Can be String or Array of Strings for checkboxes
-    required: true,
-  }
+    type: mongoose.Schema.Types.Mixed,
+    default: '',
+  },
 }, { _id: false });
 
 const responseSchema = new mongoose.Schema({
@@ -16,6 +16,7 @@ const responseSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Form',
     required: true,
+    index: true,
   },
   answers: [answerSchema],
 }, { timestamps: true });
