@@ -1,18 +1,30 @@
 import axios from 'axios';
 
-// Create an Axios instance pointing to our backend API
 const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api', // Connects React to Express dynamically
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
 });
 
-// Middleware for Axios: Runs before every request is sent
+export function getStoredUser() {
+  try {
+    const raw = localStorage.getItem('openform_user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    localStorage.removeItem('openform_user');
+    return null;
+  }
+}
+
 API.interceptors.request.use((req) => {
-  // If we have a user token in localStorage, attach it to the Authorization header
-  const user = JSON.parse(localStorage.getItem('openform_user'));
+  const user = getStoredUser();
   if (user && user.token) {
     req.headers.Authorization = `Bearer ${user.token}`;
   }
   return req;
 });
+
+export function getFormShareUrl(formId) {
+  const basePath = `${window.location.origin}${window.location.pathname}`;
+  return `${basePath}#/form/${formId}`;
+}
 
 export default API;

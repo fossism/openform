@@ -1,22 +1,39 @@
-import React, { createContext, useState, useEffect } from 'react';
-import API from '../api/axios';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
+import API, { getStoredUser } from '../api/axios';
 
-export const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => getStoredUser());
+  const [loading, setLoading] = useState(Boolean(getStoredUser()));
 
-  // Check if user is logged in on initial load
   useEffect(() => {
-    const loggedInUser = localStorage.getItem('openform_user');
-    if (loggedInUser) {
-      setUser(JSON.parse(loggedInUser));
+    const stored = getStoredUser();
+    if (!stored?.token) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
+
+    API.get('/auth/me')
+      .then((res) => {
+        if (res.data) {
+          const synced = { ...stored, ...res.data, token: stored.token };
+          setUser(synced);
+          localStorage.setItem('openform_user', JSON.stringify(synced));
+        }
+      })
+      .catch((err) => {
+        if (err.response?.status === 401 || err.response?.status === 404) {
+          setUser(null);
+          localStorage.removeItem('openform_user');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
-  const login = async (email, password) => {
+  const login = useCallback(async (email, password) => {
     try {
       const response = await API.post('/auth/login', { email, password });
       const userData = response.data;
@@ -24,14 +41,14 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('openform_user', JSON.stringify(userData));
       return { success: true };
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Login failed' 
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Login failed',
       };
     }
-  };
+  }, []);
 
-  const register = async (name, email, password, role = 'creator') => {
+  const register = useCallback(async (name, email, password, role = 'creator') => {
     try {
       const response = await API.post('/auth/register', { name, email, password, role });
       const userData = response.data;
@@ -39,21 +56,21 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('openform_user', JSON.stringify(userData));
       return { success: true };
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || 'Registration failed' 
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Registration failed',
       };
     }
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
     localStorage.removeItem('openform_user');
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, login, register, logout, loading }}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

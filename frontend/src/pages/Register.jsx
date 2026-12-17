@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 const Register = () => {
@@ -7,15 +7,22 @@ const Register = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const { register } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    
-    // We register them as 'creator' by default for testing
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    setSubmitting(true);
     const result = await register(name, email, password, 'creator');
+    setSubmitting(false);
+
     if (result.success) {
       navigate('/dashboard');
     } else {
@@ -24,53 +31,75 @@ const Register = () => {
   };
 
   return (
-    <div className="container animate-fade-in" style={{ maxWidth: '400px', marginTop: '4rem' }}>
+    <div className="container" style={{ maxWidth: '420px', paddingTop: '4rem', paddingBottom: '3rem' }}>
       <div className="card">
-        <h2 className="text-center mb-4" style={{ color: 'var(--primary-color)' }}>Create an Account</h2>
-        
+        <div style={{ marginBottom: '1.5rem' }}>
+          <h2 style={{ fontSize: '1.4rem', marginBottom: '0.25rem' }}>Create an account</h2>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+            Start building and sharing forms in under a minute.
+          </p>
+        </div>
+
         {error && (
-          <div style={{ background: '#fee2e2', color: 'var(--error-color)', padding: '0.75rem', borderRadius: 'var(--radius-md)', marginBottom: '1rem', textAlign: 'center' }}>
+          <div className="alert-error" style={{ marginBottom: '1rem' }}>
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Full Name</label>
-            <input 
-              type="text" 
+          <div className="field">
+            <label className="label" htmlFor="reg-name">Full Name</label>
+            <input
+              id="reg-name"
+              className="input"
+              type="text"
+              autoComplete="name"
+              placeholder="Jane Doe"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}
-              required 
+              required
             />
           </div>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Email Address</label>
-            <input 
-              type="email" 
+
+          <div className="field">
+            <label className="label" htmlFor="reg-email">Email</label>
+            <input
+              id="reg-email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}
-              required 
+              required
             />
           </div>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Password</label>
-            <input 
-              type="password" 
+
+          <div className="field">
+            <label className="label" htmlFor="reg-password">Password</label>
+            <input
+              id="reg-password"
+              className="input"
+              type="password"
+              autoComplete="new-password"
+              placeholder="At least 6 characters"
+              minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}
-              required 
+              required
             />
           </div>
-          <button type="submit" style={{ background: 'var(--primary-color)', color: 'white', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: 'none', fontWeight: 600, marginTop: '0.5rem' }}>
-            Register
+
+          <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: '100%', marginTop: '0.25rem' }}>
+            {submitting ? 'Creating account...' : 'Create Account'}
           </button>
         </form>
-        <p className="text-center mt-4" style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Already have an account? <a href="/login">Log in here</a>
+
+        <p style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+          Already have an account?{' '}
+          <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+            Sign in
+          </Link>
         </p>
       </div>
     </div>
