@@ -12,6 +12,9 @@ const helmet = require('helmet');
 const mongoSanitize = require('express-mongo-sanitize');
 const rateLimit = require('express-rate-limit');
 
+// Trust reverse proxy (Render / Fly / Nginx) so rate limiting sees real client IPs
+app.set('trust proxy', 1);
+
 // Security Middlewares
 // 1. Helmet secures HTTP headers (e.g., hiding X-Powered-By, enabling XSS protection)
 app.use(helmet());
@@ -66,12 +69,11 @@ let mongoServer; // Keep track of the instance globally
 // Connect to MongoDB
 const connectDB = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI;
-    
-    // Check if the user has provided a real MongoDB Atlas URI
-    if (mongoUri && mongoUri.includes('cluster')) {
+    const mongoUri = process.env.MONGO_URI?.trim();
+
+    if (mongoUri) {
       await mongoose.connect(mongoUri);
-      console.log('✅ Connected to MongoDB Atlas permanently!');
+      console.log('✅ Connected to MongoDB permanently!');
     } else {
       // Fallback: Safe, crash-free In-Memory Database for local testing
       console.log('⚠️ No MongoDB Atlas URI detected in .env');
